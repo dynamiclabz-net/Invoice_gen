@@ -2,15 +2,52 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invoice Generator</title>
+<title>Invoice Desk | Dynamic Labz</title>
+<meta name="description" content="Invoice Desk by Dynamic Labz — a simple utility to create, manage and generate GST invoices.">
+<meta name="author" content="Dynamic Labz">
+<meta name="application-name" content="Dynamic Labz Invoice Desk">
+<meta name="creator" content="Dynamic Labz">
+<meta property="og:title" content="Invoice Desk | Dynamic Labz">
+<meta property="og:description" content="GST invoice generation utility developed by Dynamic Labz.">
+<meta name="theme-color" content="#761fe3">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+ .navbar-branding {
+   display:flex; align-items:center; gap:14px; text-decoration:none;
+   color:var(--ink, #20212a); min-width:0;
+ }
+ .navbar-branding img {
+   display:block; width:154px; max-width:38vw; height:auto; object-fit:contain;
+ }
+ .navbar-branding .brand-divider {
+   height:32px; width:1px; background:#e5e1ec; flex:0 0 1px;
+ }
+ .navbar-branding .product-name {
+   font-size:15px; font-weight:700; letter-spacing:-.3px; white-space:nowrap;
+ }
+ .site-footer {
+   border-top:1px solid #e8e8ef; background:#fff; color:#777582;
+   padding:14px 18px; text-align:center; font-size:12px;
+ }
+ .site-footer a { color:#761fe3; font-weight:700; text-decoration:none; }
+ .site-footer a:hover { text-decoration:underline; }
+ @media(max-width:480px) {
+   .navbar-branding { gap:9px; }
+   .navbar-branding img { width:116px; }
+   .navbar-branding .product-name { font-size:13px; }
+ }
+</style>
 </head>
 <body>
 <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
  <div class="container-fluid px-3 px-lg-4">
-  <a class="navbar-brand fw-bold" href="#"><span class="brand-mark">D</span> Invoice Desk</a>
+  <a class="navbar-branding" href="#" aria-label="Dynamic Labz Invoice Desk">
+   <img src="data:image/webp;base64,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" alt="Dynamic Labz">
+   <span class="brand-divider" aria-hidden="true"></span>
+   <span class="product-name">Invoice Desk</span>
+  </a>
   <div class="d-flex gap-2 align-items-center">
    <span id="connectionStatus" class="small text-secondary"><i class="bi bi-circle-fill me-1"></i>Connecting</span>
    <button class="btn btn-outline-secondary btn-sm" onclick="loadData()"><i class="bi bi-arrow-clockwise"></i><span class="d-none d-sm-inline ms-1">Refresh</span></button>
@@ -102,6 +139,14 @@
   </section>
  </div>
 </main>
+
+<footer class="site-footer">
+ <div>Invoice Desk · Developed by <a href="https://www.dynamiclabz.net/" target="_blank" rel="noopener noreferrer">Dynamic Labz</a></div>
+ <div class="mt-1">© <span id="footerYear">2026</span> Dynamic Labz. All rights reserved. · <a href="https://www.dynamiclabz.net/" target="_blank" rel="noopener noreferrer">dynamiclabz.net</a></div>
+</footer>
+<script>
+ document.getElementById("footerYear").textContent = new Date().getFullYear();
+</script>
 
 <div class="modal fade" id="managerModal" tabindex="-1" aria-hidden="true">
  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
