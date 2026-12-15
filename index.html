@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice Generator</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+ <div class="container-fluid px-3 px-lg-4">
+  <a class="navbar-brand fw-bold" href="#"><span class="brand-mark">D</span> Invoice Desk</a>
+  <div class="d-flex gap-2 align-items-center">
+   <span id="connectionStatus" class="small text-secondary"><i class="bi bi-circle-fill me-1"></i>Connecting</span>
+   <button class="btn btn-outline-secondary btn-sm" onclick="loadData()"><i class="bi bi-arrow-clockwise"></i><span class="d-none d-sm-inline ms-1">Refresh</span></button>
+  </div>
+ </div>
+</nav>
+
+<div id="loadingOverlay" class="loading-overlay">
+ <div class="text-center"><div class="spinner-border text-primary mb-3" role="status"></div><div id="loadingText" class="fw-semibold">Loading invoice data…</div></div>
+</div>
+
+<main class="container-fluid px-3 px-lg-4 py-4">
+ <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><div class="eyebrow">BILLING UTILITY</div><h1 class="h3 fw-bold mb-1">Create invoice</h1><div class="text-secondary small">Enter details, check the live A4 preview, then save or print.</div></div>
+  <div class="d-flex gap-2">
+   <button class="btn btn-light border" onclick="openManager('customer')"><i class="bi bi-person-plus me-1"></i>New customer</button>
+   <button class="btn btn-light border" onclick="openManager('product')"><i class="bi bi-box-seam me-1"></i>New product</button>
+  </div>
+ </div>
+
+ <div class="row g-4">
+  <section class="col-12 col-xl-5">
+   <div class="editor-card">
+    <div class="section-head"><div><div class="eyebrow">STEP 01</div><h2 class="h5 mb-0">Invoice information</h2></div><span class="soft-pill">Editable</span></div>
+    <div class="row g-3">
+     <div class="col-6"><label class="form-label">Invoice number</label><input id="invoiceNo" class="form-control fw-semibold" value=""></div>
+     <div class="col-6"><label class="form-label">Invoice date</label><input id="date" type="date" class="form-control"></div>
+     <div class="col-6"><label class="form-label">Supplier's ref.</label><input id="supplierRef" class="form-control" placeholder="Optional"></div>
+     <div class="col-6"><label class="form-label">Other reference(s)</label><input id="otherReferences" class="form-control" placeholder="Optional"></div>
+     <div class="col-6"><label class="form-label">Buyer's order no.</label><input id="buyersOrderNo" class="form-control" placeholder="Optional"></div>
+     <div class="col-6"><label class="form-label">Order date</label><input id="buyersOrderDate" type="date" class="form-control"></div>
+     <div class="col-6"><label class="form-label">Despatch document no.</label><input id="despatchDocumentNo" class="form-control" placeholder="Optional"></div>
+     <div class="col-6"><label class="form-label">Despatch date</label><input id="despatchDate" type="date" class="form-control"></div>
+     <div class="col-6"><label class="form-label">Despatched through</label><input id="despatchedThrough" class="form-control" placeholder="Transporter / courier"></div>
+     <div class="col-6"><label class="form-label">Destination</label><input id="destination" class="form-control" placeholder="Destination"></div>
+     <div class="col-12"><label class="form-label">Terms of delivery</label><textarea id="termsOfDelivery" rows="2" class="form-control" placeholder="Optional"></textarea></div>
+    </div>
+   </div>
+
+   <div class="editor-card mt-3">
+    <div class="section-head"><div><div class="eyebrow">STEP 02</div><h2 class="h5 mb-0">Customer details</h2></div><button class="btn btn-sm btn-outline-primary" onclick="openManager('customer')"><i class="bi bi-plus-lg me-1"></i>Add</button></div>
+    <label class="form-label">Consignee</label>
+    <select id="customer" class="form-select"><option value="">Select customer</option></select>
+    <div id="customerSummary" class="customer-summary mt-2">Choose a saved customer or add a new one.</div>
+    <div class="form-check form-switch mt-3">
+     <input class="form-check-input" type="checkbox" id="buyerDifferent" onchange="toggleBuyer()">
+     <label class="form-check-label small fw-semibold" for="buyerDifferent">Buyer is different from consignee</label>
+    </div>
+    <div id="buyerFields" class="row g-2 mt-1 d-none">
+     <div class="col-12"><label class="form-label">Buyer name</label><input id="buyerName" class="form-control"></div>
+     <div class="col-12"><label class="form-label">Buyer address</label><textarea id="buyerAddress" class="form-control" rows="2"></textarea></div>
+     <div class="col-6"><label class="form-label">State</label><input id="buyerState" class="form-control"></div>
+     <div class="col-6"><label class="form-label">State code</label><input id="buyerStateCode" class="form-control"></div>
+     <div class="col-12"><label class="form-label">GSTIN</label><input id="buyerGSTIN" class="form-control"></div>
+    </div>
+   </div>
+
+   <div class="editor-card mt-3">
+    <div class="section-head"><div><div class="eyebrow">STEP 03</div><h2 class="h5 mb-0">Items & tax</h2></div><button class="btn btn-sm btn-primary" onclick="addItem()"><i class="bi bi-plus-lg me-1"></i>Add item</button></div>
+    <div id="items"></div>
+    <div class="row g-2 mt-2">
+     <div class="col-6"><label class="form-label">Other charges</label><input id="otherCharges" type="number" step="0.01" value="0" class="form-control"></div>
+     <div class="col-6"><label class="form-label">Round off (+/-)</label><input id="roundOff" type="number" step="0.01" value="0" class="form-control"></div>
+    </div>
+    <div class="totals-panel mt-3" id="totals"></div>
+   </div>
+
+   <div class="editor-card mt-3">
+    <div class="section-head"><div><div class="eyebrow">STEP 04</div><h2 class="h5 mb-0">Declaration & bank</h2></div></div>
+    <label class="form-label">Declaration</label><textarea id="declaration" rows="3" class="form-control"></textarea>
+    <div class="row g-2 mt-1">
+     <div class="col-12"><label class="form-label">Bank name</label><input id="bankName" class="form-control"></div>
+     <div class="col-6"><label class="form-label">Account no.</label><input id="bankAccount" class="form-control"></div>
+     <div class="col-6"><label class="form-label">IFSC</label><input id="ifsc" class="form-control"></div>
+    </div>
+   </div>
+   <div class="action-bar mt-3">
+    <button id="saveBtn" class="btn btn-primary btn-lg flex-grow-1" onclick="saveInvoice()"><i class="bi bi-cloud-check me-2"></i>Save invoice</button>
+    <button class="btn btn-outline-dark btn-lg" onclick="printInvoice()"><i class="bi bi-printer me-1"></i><span class="d-none d-sm-inline">PDF</span></button>
+   </div>
+   <div id="message" class="small mt-2" role="status"></div>
+  </section>
+
+  <section class="col-12 col-xl-7">
+   <div class="preview-top d-flex justify-content-between align-items-center mb-2">
+    <div><div class="eyebrow">LIVE OUTPUT</div><h2 class="h5 fw-bold mb-0">Invoice preview</h2></div><span class="soft-pill"><i class="bi bi-file-earmark-pdf me-1"></i>A4 portrait</span>
+   </div>
+   <div class="preview-scroll"><article id="invoicePaper" class="invoice-paper"></article></div>
+  </section>
+ </div>
+</main>
+
+<div class="modal fade" id="managerModal" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title" id="managerTitle">Add record</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="managerBody"></div>
+  <div class="modal-footer"><button class="btn btn-light border" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="managerSave" onclick="saveManagedRecord()">Save to Google Sheets</button></div>
+ </div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+</body></html>
